@@ -1,0 +1,5 @@
+data/
+publish/
+__pycache__/
+web/data/
+
