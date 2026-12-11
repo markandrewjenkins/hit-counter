@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hit Counter</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'><defs><linearGradient id='lg-chassis' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23fff2b0'/><stop offset='.45' stop-color='%23e8c840'/><stop offset='.55' stop-color='%23a8841c'/><stop offset='1' stop-color='%23f0d060'/></linearGradient><linearGradient id='lg-bar' x1='0' y1='1' x2='0' y2='0'><stop offset='0' stop-color='%231c9a1c'/><stop offset='.5' stop-color='%233ce43c'/><stop offset='.8' stop-color='%23c8e040'/><stop offset='1' stop-color='%23e89a30'/></linearGradient></defs><rect x='1' y='1' width='42' height='42' rx='7' fill='url(%23lg-chassis)' stroke='%23000' stroke-width='2'/><rect x='6' y='6' width='32' height='32' rx='3' fill='%23000'/><rect x='9' y='25' width='5' height='10' fill='url(%23lg-bar)'/><rect x='16' y='20' width='5' height='15' fill='url(%23lg-bar)'/><rect x='23' y='15' width='5' height='20' fill='url(%23lg-bar)'/><rect x='30' y='9' width='5' height='26' fill='url(%23lg-bar)'/><path d='M8.5 23 L18.5 17 L25.5 13 L35.5 7.5' fill='none' stroke='%23fff6c8' stroke-width='1.6' stroke-linecap='round'/><circle cx='35.5' cy='7.5' r='2.2' fill='%23fff6c8'/></svg>">
+</head>
+<body data-motion="on">
+<a class="skip" href="#main">Skip to content</a>
+<!-- ============================================================ status bar: the name, the page, the live counter -->
+<header class="statusbar">
+  <div class="sb-brand"><a href="#/charts" id="home" class="sb-home" title="Back to the charts"><svg class="sb-mark" viewBox="0 0 44 44" aria-hidden="true">
+      <defs>
+        <linearGradient id="lg-chassis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".45" stop-color="#e8c840"/><stop offset=".55" stop-color="#a8841c"/><stop offset="1" stop-color="#f0d060"/></linearGradient>
+        <linearGradient id="lg-bar" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1c9a1c"/><stop offset=".5" stop-color="#3ce43c"/><stop offset=".8" stop-color="#c8e040"/><stop offset="1" stop-color="#e89a30"/></linearGradient>
+      </defs>
+      <rect x="1" y="1" width="42" height="42" rx="7" fill="url(#lg-chassis)" stroke="#000" stroke-width="2"/>
+      <rect x="6" y="6" width="32" height="32" rx="3" fill="#000"/>
+      <rect x="9" y="25" width="5" height="10" fill="url(#lg-bar)"/>
+      <rect x="16" y="20" width="5" height="15" fill="url(#lg-bar)"/>
+      <rect x="23" y="15" width="5" height="20" fill="url(#lg-bar)"/>
+      <rect x="30" y="9" width="5" height="26" fill="url(#lg-bar)"/>
+      <path d="M8.5 23 L18.5 17 L25.5 13 L35.5 7.5" fill="none" stroke="#fff6c8" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="35.5" cy="7.5" r="2.2" fill="#fff6c8"/>
+    </svg><h1 class="sb-logo">Hit Counter</h1></a><span class="sb-tag">Spotify + YouTube plays, counted daily</span></div>
+  <p class="sr-only" id="page-sub"></p>
+  <div class="counter" id="counter">
+    <span class="ctr-lbl">Live hits <em>est.</em></span>
+    <div class="odo" id="odo" role="img"></div>
+    <span class="ctr-crawl" id="counter-crawl"></span>
+  </div>
+</header>
+<div class="shell">
+
+  <!-- ============================================================ sidebar: player (LCD, video, visualizer) + nav -->
+  <aside class="side" aria-label="Player and pages">
+    <section class="win player" aria-label="Player">
+      <div class="wtitle" aria-hidden="true"><span>Player</span><span class="wb"><i></i><i></i></span></div>
+      <div class="lcd-main sunken">
+        <span class="clutter" aria-hidden="true">O<br>A<br>I<br>D<br>V</span>
+        <span class="pstate" id="pstate" data-state="stop" aria-hidden="true"></span>
+        <span class="ptime" id="ptime" aria-label="Playback time"></span>
+        <span class="pfields">
+          <span class="fld"><b id="f-rank">--</b><small>rank</small></span>
+          <span class="fld"><b id="f-day">--</b><small>/day</small></span>
+        </span>
+        <div class="vis" id="vis" aria-hidden="true"></div>
+        <span class="inds" aria-hidden="true"><i id="ind-sp">spotify</i><i id="ind-yt">youtube</i></span>
+        <div class="ptitle" id="ptitle" aria-live="polite">Loading crawl…</div>
+      </div>
+      <input type="range" class="seek" id="seek" min="0" max="1000" value="0" aria-label="Playback position" disabled>
+      <div class="transport" role="group" aria-label="Playback">
+        <button class="btn tbtn" id="t-prev" title="Previous song in the list" aria-label="Previous song"><svg viewBox="0 0 16 12"><path d="M2 1v10M14 1 5 6l9 5z"/></svg></button>
+        <button class="btn tbtn" id="t-play" title="Play the selected song" aria-label="Play"><svg viewBox="0 0 16 12"><path d="M4 1v10l9-5z"/></svg></button>
+        <button class="btn tbtn" id="t-pause" title="Pause" aria-label="Pause"><svg viewBox="0 0 16 12"><path d="M4 1h3v10H4zM9 1h3v10H9z"/></svg></button>
+        <button class="btn tbtn" id="t-stop" title="Stop" aria-label="Stop"><svg viewBox="0 0 16 12"><path d="M3 1h10v10H3z"/></svg></button>
+        <button class="btn tbtn" id="t-next" title="Next song in the list" aria-label="Next song"><svg viewBox="0 0 16 12"><path d="M14 1v10M2 1l9 5-9 5z"/></svg></button>
+        <button class="btn tbtn" id="t-eject" title="Open this song on YouTube or Spotify" aria-label="Open on YouTube or Spotify"><svg viewBox="0 0 16 12"><path d="M8 1l6 6H2zM2 9h12v2H2z"/></svg></button>
+      </div>
+      <div class="transport2">
+        <button class="btn led" id="t-shuffle" aria-pressed="false" title="Play a random song from the list">Shuffle</button>
+        <label class="vol" title="Volume (YouTube only; Spotify's player has its own)"><span class="sr-only">Volume</span><input type="range" id="vol" min="0" max="100" value="70"></label>
+        <button class="btn led" id="t-vis" aria-pressed="true" title="Show or hide the visualizer">Vis</button>
+      </div>
+
+      <div class="video-box" id="video-box">
+        <div class="video sunken" id="video">
+          <p class="video-idle">Press ▶ or double-click a song to play it.</p>
+        </div>
+        <div class="sub-ctl">
+          <span class="vsrc" id="vsrc"></span>
+          <button class="btn" id="video-big" aria-pressed="false" title="Show the video large over the charts (Esc to close)">Big</button>
+        </div>
+      </div>
+
+      <div class="vis-win" id="vis-win">
+        <div class="sub-title"><span>Visualizer</span><span class="viz-mode" id="viz-mode"></span></div>
+        <div class="viz sunken stopped" id="viz">
+          <canvas id="viz-gl" aria-hidden="true"></canvas>
+          <span class="viz-name" id="viz-name"></span>
+          <span class="viz-idle" id="viz-idle">Plays along when a song plays ▶</span>
+        </div>
+        <div class="viz-ctl">
+          <button class="btn tbtn" id="viz-prev" aria-label="Previous preset" title="Previous preset">◀</button>
+          <select id="viz-preset" aria-label="Visualizer preset"></select>
+          <button class="btn tbtn" id="viz-next" aria-label="Next preset" title="Next preset">▶</button>
+        </div>
+        <div class="viz-ctl">
+          <button class="btn led" id="viz-cycle" aria-pressed="false" title="Change preset on a timer">Cycle</button>
+          <select id="viz-period" aria-label="How often Cycle changes preset" title="How often Cycle changes preset"></select>
+          <button class="btn led" id="viz-sync" aria-pressed="false" title="Make the visuals react to the actual sound: share this tab with its audio (Chrome / Edge ask each time)">Sync audio</button>
+          <button class="btn" id="viz-big" aria-pressed="false" title="Show the visualizer large over the charts (Esc to close)">Big</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="win about-win" aria-label="Data sources and about">
+      <div class="wtitle" aria-hidden="true"><span>About</span><span class="wb"><i></i><i></i></span></div>
+      <a class="about-btn" id="about-btn" href="#/sources">
+        <span class="about-ico" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="about-txt"><b id="about-label">Data Sources &amp; About</b><small id="about-sub">Where every number comes from</small></span>
+      </a>
+    </section>
+  </aside>
+
+  <!-- ============================================================ main -->
+  <main class="main" id="main" tabindex="-1">
+    <header class="topbar">
+      <div class="search">
+        <label for="q" class="fl">Search</label>
+        <input id="q" type="search" placeholder="Songs, artists, genres, countries… (shortcut: press /)" autocomplete="off">
+      </div>
+      <div class="fend" id="g-presets">
+        <button class="btn ftoggle" id="ftoggle" aria-expanded="false" aria-controls="fpane"><span>Filters ▾</span><small id="ftoggle-sum"></small></button>
+        <div class="presets">
+          <button class="btn" id="preset-btn" aria-haspopup="true" aria-expanded="false">Presets ▾</button>
+          <div class="menu" id="preset-menu" hidden></div>
+        </div>
+        <button class="btn" id="fs-reset" title="Back to the default filters">Reset</button>
+      </div>
+    </header>
+
+    <!-- filters: two lines, grouped. Line 1: what and when. Line 2: where and which. -->
+    <section class="fpane" id="fpane" aria-label="Filters">
+      <div class="frow">
+        <div class="fgroup" id="g-view"><span class="fl" id="fl-view">Top list of</span><div class="seg" id="seg-view" role="radiogroup" aria-labelledby="fl-view"></div></div>
+        <div class="fgroup" id="g-win"><span class="fl" id="fl-win">Plays</span><div class="seg" id="seg-win" role="radiogroup" aria-labelledby="fl-win"></div></div>
+      <div class="fgroup" id="g-plat"><span class="fl" id="fl-plat">Platform</span><div class="seg" id="seg-plat" role="radiogroup" aria-labelledby="fl-plat"></div></div>
+        <div class="fgroup" id="g-ytch"><span class="fl" id="fl-ytch">YouTube</span><div class="seg" id="seg-ytch" role="radiogroup" aria-labelledby="fl-ytch"></div></div>
+      </div>
+      <div class="frow">
+        <div class="fgroup relg" id="g-rel"><span class="fl" id="fl-rel">Released</span>
+          <div class="seg" id="seg-rel" role="radiogroup" aria-labelledby="fl-rel"></div>
+          <div class="menu rel-pop" id="rel-pop" hidden>
+            <div class="rel-pop-head"><span class="fl">Release years</span>
+              <span class="ytype"><input type="number" id="y-from-n" inputmode="numeric" aria-label="Released from year (type it)">
+              <span aria-hidden="true">to</span><input type="number" id="y-to-n" inputmode="numeric" aria-label="Released up to year (type it)"></span></div>
+            <div class="dual custom" id="dual" title="Drag either end to pick release years">
+              <input type="range" id="y-from" aria-label="Released from year">
+              <input type="range" id="y-to" aria-label="Released up to year">
+              <i class="dual-fill" id="dual-fill"></i>
+            </div>
+            <div class="rel-pop-ends"><span id="rel-min"></span><span class="rel-pop-tip">Drag, or type a year and press Enter</span><span id="rel-max"></span></div>
+          </div>
+        </div>
+        <div class="fgroup" id="g-vers"><span class="fl" id="fl-vers">Versions</span><div class="seg multi" id="seg-vers" role="group" aria-labelledby="fl-vers"></div>
+          <button class="btn led" id="split" aria-pressed="false" title="Show each remix / sped-up / live version as its own row">Split</button></div>
+        <div class="fgroup addf" id="g-only"><span class="fl">Only</span>
+          <button class="btn" id="addf-btn" aria-haspopup="true" aria-expanded="false" aria-controls="addf-menu">+ Add filter</button>
+          <div class="menu addf-menu" id="addf-menu" hidden>
+            <label><span>Genre</span><select id="f-genre"></select></label>
+            <label><span>Country</span><select id="f-country"></select></label>
+            <label><span>Artist</span><input id="f-artist" list="artist-list" placeholder="Type a name…" autocomplete="off"></label>
+            <datalist id="artist-list"></datalist>
+          </div>
+          <div class="chips" id="active-filters" aria-label="Active filters"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="page page-charts" id="page-charts" hidden>
+      <div class="charts-grid">
+        <section class="win list-win" aria-labelledby="list-title">
+          <div class="wtitle" aria-hidden="true"><span>Playlist Editor</span><span class="wb"><i></i><i></i></span></div>
+          <div class="list-head">
+            <h3 id="list-title">Top 40</h3>
+            <div class="legend" id="list-legend"></div>
+            <label class="cmp" title="The change column compares plays in this period with the period just before it"><span>Change vs</span><select id="cmp"></select></label>
+          </div>
+          <div class="totals" aria-label="Totals">
+            <p class="kpis-label" id="kpis-label">Totals</p>
+            <div class="kpis" id="kpis"></div>
+          </div>
+          <div class="list sunken scroll" id="list"></div>
+          <div class="list-foot">
+            <label class="more" id="more-wrap"><span>Show</span><select id="more" aria-label="How many rows to show"></select></label>
+            <span class="list-time" id="list-time"></span>
+          </div>
+        </section>
+        <section class="win detail-win" aria-label="Track info">
+          <div class="wtitle" aria-hidden="true"><span>Track Info</span><span class="wb"><i></i><i></i></span></div>
+          <button class="btn sheet-close" id="sheet-close">✕ Close</button>
+          <div class="win-body scroll" id="detail" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- Sources -->
+    <section class="page page-sources scroll" id="page-sources" hidden>
+      <div class="src-legend" id="src-legend"></div>
+      <div class="sources" id="sources"></div>
+      <section class="win notes">
+        <div class="wtitle" aria-hidden="true"><span>How It Works</span><span class="wb"><i></i><i></i></span></div>
+        <ul>
+          <li><b>Counted plays</b> are Spotify streams plus YouTube views. Apple Music, Shazam and Deezer give rank only; TikTok, Instagram and Snapchat publish nothing.</li>
+          <li>Figures marked <b>≈</b> are estimates from each track's latest daily rate. Each daily crawl saves a snapshot; once snapshots are 7, 30 and 365 days apart, those windows become exact.</li>
+          <li>The <b>live hit counter</b> starts from the all-time plays of everything in view at crawl time and adds each song's current daily rate, second by second. It is an estimate between crawls.</li>
+          <li>With the YouTube API key, uploads on other channels (remixes, sped-up and slowed edits, lyric videos, YouTube Music audio) are found by search, about 40 songs a day, 2020s first.</li>
+          <li>The <b>player</b> plays each song's most-viewed YouTube video in YouTube's privacy-enhanced player (youtube-nocookie.com), loaded only when you press play. If a video can't be embedded, the next most-viewed one is tried; a song with no playable YouTube upload plays in Spotify's own embedded player instead (the full track if you're signed in to Spotify in this browser, otherwise a 30-second preview).</li>
+          <li>The <b>visualizer</b> runs MilkDrop presets through Butterchurn (MIT licence). A page can't read audio from an embedded player, so by default it keeps time with a silent beat at the song's tempo (Deezer's BPM, locked to the player's clock). <b>Sync audio</b> shares this tab's sound with it (Chrome or Edge), and then it reacts to the music itself.</li>
+          <li>Flags come from flagcdn.com and show each artist's country of origin from MusicBrainz.</li>
+          <li>The crawl runs every day at 7:00 and 3 minutes after you log in, once per day. Logs are in <code>data\logs</code>.</li>
+        </ul>
+      </section>
+    </section>
+
+    <div class="page page-error" id="page-error" hidden>
+      <section class="win">
+        <div class="wtitle" aria-hidden="true"><span>Error</span><span class="wb"><i></i><i></i></span></div>
+        <h3>No crawl data yet</h3>
+        <p>The dashboard reads <code>web/data/dashboard.json</code>, which the crawler writes. Run this in the Hit Counter project folder, then reload:</p>
+        <pre>python -m crawler.run</pre>
+      </section>
+    </div>
+  </main>
+</div>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="lcd-steps" color-interpolation-filters="sRGB">
+    <feComponentTransfer>
+      <feFuncR type="discrete" tableValues="0 .17 .33 .5 .67 .83 1"/>
+      <feFuncG type="discrete" tableValues="0 .17 .33 .5 .67 .83 1"/>
+      <feFuncB type="discrete" tableValues="0 .17 .33 .5 .67 .83 1"/>
+    </feComponentTransfer>
+  </filter>
+</svg>
+<div class="tooltip" id="tip" role="status" hidden></div>
+<!-- phones: a small player bar along the bottom once the main player has scrolled away -->
+<div class="mini" id="mini" hidden>
+  <button class="btn tbtn" id="mini-up" aria-label="Scroll up to the player" title="Back to the player"><svg viewBox="0 0 16 12"><path d="M8 1l6 7H2z"/></svg></button>
+  <span class="mini-title" id="mini-title"></span>
+  <button class="btn tbtn" id="mini-play" aria-label="Pause"><svg viewBox="0 0 16 12"><path class="i-pause" d="M4 1h3v10H4zM9 1h3v10H9z"/><path class="i-play" d="M4 1v10l9-5z"/></svg></button>
+  <button class="btn tbtn" id="mini-next" aria-label="Next song"><svg viewBox="0 0 16 12"><path d="M14 1v10M2 1l9 5-9 5z"/></svg></button>
+</div>
+<script src="charts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
